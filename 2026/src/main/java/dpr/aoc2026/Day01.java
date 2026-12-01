@@ -1,6 +1,9 @@
 package dpr.aoc2026;
 
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import dpr.commons.Day;
 import dpr.commons.Util;
@@ -14,19 +17,35 @@ public class Day01 implements Day {
     @Override
     public void execute() {
         var lines = Util.getNotEmptyLinesFromFile(dayNum(), "input.txt");
-        System.out.println(part1(lines));
-        System.out.println(part2(lines));
+        var counter = createCounter(lines);
+        System.out.println(part1(counter));
+        System.out.println(part2(counter));
     }
 
-    long part1(List<String> lines) {
-        return 0;
+    long part1(Map<Integer, Integer> counter) {
+        return calculateProductOf3(counter, (e1, e2) -> e2.getValue().compareTo(e1.getValue()));
     }
 
-    long part2(List<String> lines) {
-        return 0;
+    long part2(Map<Integer, Integer> counter) {
+        return calculateProductOf3(counter, Map.Entry.comparingByValue());
     }
 
-    public static void main(String[] args) {
+    private static Integer calculateProductOf3(Map<Integer, Integer> counter, Comparator<Map.Entry<Integer, Integer>> comparator) {
+        return counter.entrySet().stream().sorted(comparator)
+                .limit(3)
+                .map(Map.Entry::getKey)
+                .reduce(1, (a, b) -> a * b);
+    }
+
+    static Map<Integer, Integer> createCounter(List<String> lines) {
+        var counter = new HashMap<Integer,Integer>();
+        lines.stream()
+                .map(Integer::parseInt)
+                .forEach(i -> counter.put(i, counter.getOrDefault(i, 0) + 1));
+        return counter;
+    }
+
+    static void main(String[] args) {
         new Day01().execute();
     }
 }

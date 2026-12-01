@@ -13,13 +13,15 @@ class Day01Test {
     @Test
     void part1() {
         var lines = Util.getNotEmptyLinesFromFile(day.dayNum(), "test1.txt");
-        assertEquals(0L, day.part1(lines));
+        var counter = Day01.createCounter(lines);
+        assertEquals(186276, day.part1(counter));
     }
 
     @Test
     void part2() {
         var lines = Util.getNotEmptyLinesFromFile(day.dayNum(), "test1.txt");
-        assertEquals(0L, day.part2(lines));
+        var counter = Day01.createCounter(lines);
+        assertEquals(193050, day.part2(counter));
     }
 
 }

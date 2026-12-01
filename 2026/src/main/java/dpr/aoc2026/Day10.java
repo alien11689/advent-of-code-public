@@ -35,7 +35,7 @@ public class Day10 implements Day {
         return 0;
     }
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         new Day10().execute();
     }
 }
