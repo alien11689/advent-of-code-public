@@ -1,12 +1,11 @@
 package dpr.aoc2026;
 
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import dpr.commons.Day;
 import dpr.commons.Util;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Day02 implements Day {
     @Override
@@ -21,13 +20,14 @@ public class Day02 implements Day {
         System.out.println(part2(lines.getFirst()));
     }
 
-    record Move(char from, char to) {}
+    record Move(char from, char to) {
+    }
 
     long part1(String input) {
         var paths = buildPaths();
         char cur = 'r';
         long size = 0;
-        for(char next : input.toCharArray()) {
+        for (char next : input.toCharArray()) {
             size += paths.get(new Move(cur, next));
             cur = next;
         }
@@ -37,7 +37,7 @@ public class Day02 implements Day {
     private static Map<Move, Integer> buildPaths() {
         var order = "roygbv";
         var paths = new HashMap<Move, Integer>();
-        for(int i = 0; i < order.length(); ++i){
+        for (int i = 0; i < order.length(); ++i) {
             char cur = order.charAt(i);
             paths.put(new Move(cur, cur), order.length());
             int nextIdx = i + 1;
@@ -55,16 +55,16 @@ public class Day02 implements Day {
         var availableChars = buildAvailableChars(input);
         char cur = 'r';
         long size = 0;
-        while(!availableChars.isEmpty()){
+        while (!availableChars.isEmpty()) {
             char finalCur = cur;
             var list = paths.entrySet().stream().filter(e -> e.getKey().from == finalCur).sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).toList();
-            for (var entry : list){
+            for (var entry : list) {
                 char next = entry.getKey().to;
-                if (availableChars.containsKey(next)){
+                if (availableChars.containsKey(next)) {
                     size += entry.getValue();
                     cur = next;
                     availableChars.put(next, availableChars.get(next) - 1);
-                    if(availableChars.get(next) == 0){
+                    if (availableChars.get(next) == 0) {
                         availableChars.remove(next);
                     }
                     break;

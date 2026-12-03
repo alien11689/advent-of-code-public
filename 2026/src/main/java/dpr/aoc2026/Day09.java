@@ -1,16 +1,9 @@
 package dpr.aoc2026;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
-
-import org.jetbrains.annotations.NotNull;
-
 import dpr.commons.Day;
-import dpr.commons.Pair;
-import dpr.commons.Point2D;
 import dpr.commons.Util;
+
+import java.util.List;
 
 public class Day09 implements Day {
     @Override
@@ -32,7 +25,7 @@ public class Day09 implements Day {
     long part2(List<String> lines) {
         return 0;
     }
-    
+
     static void main(String[] args) {
         new Day09().execute();
     }

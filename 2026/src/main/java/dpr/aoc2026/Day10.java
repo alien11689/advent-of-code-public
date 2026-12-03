@@ -1,18 +1,9 @@
 package dpr.aoc2026;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.PriorityQueue;
-import java.util.Set;
-import java.util.concurrent.atomic.LongAdder;
-import java.util.stream.Collectors;
-
 import dpr.commons.Day;
 import dpr.commons.Util;
+
+import java.util.List;
 
 public class Day10 implements Day {
     @Override

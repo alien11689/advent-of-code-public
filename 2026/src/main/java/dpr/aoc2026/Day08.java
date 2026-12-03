@@ -1,17 +1,9 @@
 package dpr.aoc2026;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
-import org.jetbrains.annotations.NotNull;
-
 import dpr.commons.Day;
-import dpr.commons.Pair;
-import dpr.commons.Point3D;
 import dpr.commons.Util;
+
+import java.util.List;
 
 public class Day08 implements Day {
     @Override

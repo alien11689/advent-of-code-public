@@ -1,12 +1,9 @@
 package dpr.aoc2026;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Stream;
-
 import dpr.commons.Day;
 import dpr.commons.Util;
+
+import java.util.List;
 
 public class Day06 implements Day {
 

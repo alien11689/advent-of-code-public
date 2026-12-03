@@ -1,12 +1,12 @@
 package dpr.aoc2026;
 
+import dpr.commons.Day;
+import dpr.commons.Util;
+
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import dpr.commons.Day;
-import dpr.commons.Util;
 
 public class Day01 implements Day {
     @Override
@@ -38,7 +38,7 @@ public class Day01 implements Day {
     }
 
     static Map<Integer, Integer> createCounter(List<String> lines) {
-        var counter = new HashMap<Integer,Integer>();
+        var counter = new HashMap<Integer, Integer>();
         lines.stream()
                 .map(Integer::parseInt)
                 .forEach(i -> counter.put(i, counter.getOrDefault(i, 0) + 1));
