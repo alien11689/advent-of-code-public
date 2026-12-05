@@ -25,7 +25,7 @@ public class Day05 implements Day {
     record State(long current, int steps) implements Comparable<State> {
         @Override
         public int compareTo(State o) {
-            return Long.compare(current, o.current);
+            return Long.compare(steps, o.steps);
         }
     }
 
@@ -41,8 +41,8 @@ public class Day05 implements Day {
         while (!pq.isEmpty()) {
             var state = pq.poll();
             long current = state.current;
-            visited.add(current);
-            if (state.steps >= 3) {
+            var added = visited.add(current);
+            if (!added || state.steps >= 3) {
                 continue;
             }
             operations.stream()
@@ -100,7 +100,10 @@ public class Day05 implements Day {
         while (!pq.isEmpty()) {
             var state = pq.poll();
             long current = state.current;
-            visited.add(current);
+            var added = visited.add(current);
+            if (!added) {
+                continue;
+            }
             operations.stream()
                     .map(op -> op.transform(current))
                     .collect(Collectors.toSet()).forEach(newValue -> {
