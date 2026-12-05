@@ -3,6 +3,7 @@ package dpr.aoc2026;
 import dpr.commons.Day;
 import dpr.commons.Util;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -33,7 +34,7 @@ public class Day04 implements Day {
         for (int i = 0; i < line.length(); ++i) {
             var c = line.charAt(i);
             if (c != '?') {
-                stable.computeIfAbsent(c, k -> new java.util.ArrayList<>()).add(i);
+                stable.computeIfAbsent(c, k -> new ArrayList<>()).add(i);
             }
         }
         if (stable.size() < 2) {
