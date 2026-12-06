@@ -1,6 +1,7 @@
 package dpr.aoc2026;
 
 import dpr.commons.Day;
+import dpr.commons.Pair;
 import dpr.commons.Point2D;
 import dpr.commons.Util;
 
@@ -26,20 +27,10 @@ public class Day06 implements Day {
     }
 
     long part1(List<String> lines) {
-        var connections = new HashSet<Set<String>>();
-        var ids = new HashSet<String>();
-        lines.forEach(line -> {
-            String[] split = line.split("-");
-            var from = split[0];
-            ids.add(from);
-            for (var to : split[1].split(",")) {
-                ids.add(to);
-                var connection = new HashSet<String>();
-                connection.add(from);
-                connection.add(to);
-                connections.add(connection);
-            }
-        });
+        Pair<Set<String>, Set<Set<String>>> setSetPair = readConnections(lines);
+        var ids = setSetPair.first();
+        var connections = setSetPair.second();
+
         while (connections.size() > 1) {
             var idsToDrop = new HashSet<String>();
             var connectionsToDrop = new HashSet<Set<String>>();
@@ -62,20 +53,10 @@ public class Day06 implements Day {
         points.put("2", new Point2D(29, 59));
         points.put("3", new Point2D(56, 35));
 
-        var connections = new HashSet<Set<String>>();
-        var ids = new HashSet<String>();
-        lines.forEach(line -> {
-            String[] split = line.split("-");
-            var from = split[0];
-            ids.add(from);
-            for (var to : split[1].split(",")) {
-                ids.add(to);
-                var connection = new HashSet<String>();
-                connection.add(from);
-                connection.add(to);
-                connections.add(connection);
-            }
-        });
+        Pair<Set<String>, Set<Set<String>>> setSetPair = readConnections(lines);
+        var ids = setSetPair.first();
+        var connections = setSetPair.second();
+
         // drop all ids that are outside the square containing 2026 or known points
         var dropped = new HashSet<String>();
         outer:
@@ -258,6 +239,24 @@ public class Day06 implements Day {
             }
         }
         throw new RuntimeException("Could not find 2026");
+    }
+
+    private Pair<Set<String>, Set<Set<String>>> readConnections(List<String> lines) {
+        var connections = new HashSet<Set<String>>();
+        var ids = new HashSet<String>();
+        lines.forEach(line -> {
+            String[] split = line.split("-");
+            var from = split[0];
+            ids.add(from);
+            for (var to : split[1].split(",")) {
+                ids.add(to);
+                var connection = new HashSet<String>();
+                connection.add(from);
+                connection.add(to);
+                connections.add(connection);
+            }
+        });
+        return new Pair<>(ids, connections);
     }
 
     static void main(String[] args) {
