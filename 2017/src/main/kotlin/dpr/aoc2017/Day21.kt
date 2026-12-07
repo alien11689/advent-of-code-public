@@ -49,19 +49,18 @@ object Day21 {
                     parts.add(rule.output)
                     j += split
                 }
+                val initial: MutableList<MutableList<Char>> = if (parts[0].size == 3) mutableListOf(
+                    mutableListOf(),
+                    mutableListOf(),
+                    mutableListOf()
+                ) else mutableListOf(
+                    mutableListOf(),
+                    mutableListOf(),
+                    mutableListOf(),
+                    mutableListOf()
+                )
                 newImage.addAll(
-                    parts.fold(
-                        if (parts[0].size == 3) mutableListOf(
-                            mutableListOf(),
-                            mutableListOf(),
-                            mutableListOf()
-                        ) else mutableListOf(
-                            mutableListOf(),
-                            mutableListOf(),
-                            mutableListOf(),
-                            mutableListOf()
-                        )
-                    ) { acc, cur ->
+                    parts.fold(initial) { acc, cur ->
                         (0 until cur.size).forEach {
                             acc[it].addAll(cur[it])
                         }
