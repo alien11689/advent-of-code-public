@@ -6,7 +6,10 @@ import dpr.commons.Day;
 import dpr.commons.Util;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class Day07 implements Day {
     @Override
@@ -17,19 +20,18 @@ public class Day07 implements Day {
     @Override
     public void execute() {
         var lines = Util.getNotEmptyLinesFromFile(dayNum(), "input.txt");
-        System.out.println(part1(lines));
-        System.out.println(part2(lines));
+        String target1 = "SHOVEL";
+        String target2 = "X";
+        var result = part1And2(lines, Set.of(target1, target2));
+        System.out.println(result.get(target1));
+        System.out.println(result.get(target2));
     }
 
-    String part1(List<String> lines) {
-        return solveZ3(lines, "SHOVEL");
+    Map<String, String> part1And2(List<String> lines, Set<String> toCheck) {
+        return solveZ3(lines, toCheck);
     }
 
-    String part2(List<String> lines) {
-        return solveZ3(lines, "X");
-    }
-
-    private String solveZ3(List<String> lines, String toSolve) {
+    private Map<String, String> solveZ3(List<String> lines, Set<String> toSolve) {
         try (var ctx = new Context()) {
             var solver = ctx.mkSolver();
             var booleanExpr = new ArrayList<BoolExpr>();
@@ -69,9 +71,13 @@ public class Day07 implements Day {
             });
             solver.add(booleanExpr.toArray(new BoolExpr[0]));
             solver.check();
-            String xx = solver.getModel().eval(ctx.mkRealConst(toSolve + "x"), true).toString();
-            String xy = solver.getModel().eval(ctx.mkRealConst(toSolve + "y"), true).toString();
-            return xx + "," + xy;
+            var result = new HashMap<String, String>();
+            for (var target : toSolve) {
+                String xx = solver.getModel().eval(ctx.mkRealConst(target + "x"), true).toString();
+                String xy = solver.getModel().eval(ctx.mkRealConst(target + "y"), true).toString();
+                result.put(target, xx + "," + xy);
+            }
+            return result;
         }
     }
 
