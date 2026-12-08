@@ -94,29 +94,29 @@ public class Day08 implements Day {
         // 8 + 3*2 - 4 = 10
         // 8 + 3*2 - 3 = 11
         // p_prev = 2*N - p_next + L_prev
-        var result = new HashMap<Long, Long>();
-        for (long i = 0; i < passwordLength; ++i) {
+        var result = new long[passwordLength];
+        for (int i = 0; i < passwordLength; ++i) {
             var idx = passwordStart + i;
-            result.put(idx, idx);
+            result[i] = idx;
         }
         while (iterations > 0) {
-            for (var key : result.keySet()) {
-                var cur = result.get(key);
+            for (int i = 0; i < passwordLength; ++ i) {
+                var cur = result[i];
                 if (cur <= seedLength) {
                     continue;
                 }
                 long prevLength = seedLength + (iterations - 1) * iterations / 2;
                 if (cur > prevLength) {
                     var prev = 2 * iterations - cur + prevLength;
-                    result.put(key, prev);
+                    result[i] = prev;
                 }
             }
             --iterations;
         }
 //        System.out.println(result);
         var sb = new StringBuilder();
-        for (var k : result.keySet().stream().sorted(Long::compareTo).toList()) {
-            sb.append(seed.charAt((int) (result.get(k) - 1)));
+        for (var k : result) {
+            sb.append(seed.charAt((int) (k - 1)));
         }
         return sb.toString();
     }
