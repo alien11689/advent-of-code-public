@@ -168,7 +168,7 @@ public class Day09 implements Day {
         };
     }
 
-    record State(Map<Point2D, Character> map, long empty) implements Comparable<State> {
+    record State(Map<Point2D, Character> map, long empty, Move move) implements Comparable<State> {
         @Override
         public int compareTo(@NotNull State o) {
             return Long.compare(empty, o.empty);
@@ -182,25 +182,25 @@ public class Day09 implements Day {
 //        System.out.println("Empty: " + countEmpty(m));
 
         var q = new PriorityQueue<State>();
-        q.offer(new State(m, countEmpty(m)));
+        q.offer(new State(m, countEmpty(m), null));
 
         while (!q.isEmpty()) {
 //            System.out.println("Q size is " + q.size());
             var state = q.poll();
-            var nextEmpty = driveToNextEmpty(state.map);
+            var nextEmpty = driveToNextEmpty(state.map, state.move);
             if (nextEmpty.isEmpty()) {
                 continue; // dead end
             }
-            var nextPoint = nextEmpty.get();
-            var possibleNow = findPossible(state.map, nextPoint);
+            var move = nextEmpty.get();
+            var possibleNow = findPossible(state.map, move.to);
             for (var c : possibleNow) {
                 var newMap = new HashMap<>(state.map);
-                newMap.put(nextPoint, c);
+                newMap.put(move.to, c);
                 iterateModifying(newMap);
                 long empty = countEmpty(newMap);
                 if (empty > 0) {
                     if (allEmptyReachable(newMap)) {
-                        q.offer(new State(newMap, empty));
+                        q.offer(new State(newMap, empty, move));
                     }
                 } else {
                     if (oneCircuit(newMap)) {
@@ -274,17 +274,25 @@ public class Day09 implements Day {
         throw new RuntimeException("Missing possible for up = " + up + ", left = " + left + ", right = " + right + ", down = " + down);
     }
 
-    private Optional<Point2D> driveToNextEmpty(Map<Point2D, Character> map) {
-        var cur = new Point2D(0, 0); // we can find first not # and not # but it's always F
+    record Move(Point2D from, Point2D to) {
+    }
+
+    private Optional<Move> driveToNextEmpty(Map<Point2D, Character> map, Move move) {
+        // we can find first not # and not # but it's always F
+        var cur = move == null ? new Point2D(0, 0) : move.to;
         var visited = new HashSet<Point2D>();
+        if (move != null){
+            visited.add(move.from);
+        }
         while (true) {
             visited.add(cur);
             var next = nexts(cur, map.get(cur)).stream().filter(p -> !visited.contains(p)).toList().stream().findFirst();
             if (next.isEmpty()) {
-                return next;
+                return Optional.empty();
             }
             if (map.get(next.get()) == '.') {
-                return next;
+                var finalCur = cur;
+                return next.map(n -> new Move(finalCur, n));
             } else {
                 cur = next.get();
             }
