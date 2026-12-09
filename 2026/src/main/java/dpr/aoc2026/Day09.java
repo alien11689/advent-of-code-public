@@ -177,6 +177,7 @@ public class Day09 implements Day {
 
     long part2(List<String> lines) {
         var m = parseMap(lines);
+        var toVisit = m.entrySet().stream().filter(e -> e.getValue() != '#').count();
 
         iterateModifying(m);
 //        System.out.println("Empty: " + countEmpty(m));
@@ -199,11 +200,11 @@ public class Day09 implements Day {
                 iterateModifying(newMap);
                 long empty = countEmpty(newMap);
                 if (empty > 0) {
-                    if (allEmptyReachable(newMap)) {
+                    if (allEmptyReachable(newMap, toVisit)) {
                         q.offer(new State(newMap, empty, move));
                     }
                 } else {
-                    if (oneCircuit(newMap)) {
+                    if (oneCircuit(newMap, toVisit)) {
 //                        print(newMap);
                         return calculateResult(newMap);
                     }
@@ -313,15 +314,14 @@ public class Day09 implements Day {
         return m.values().stream().filter(c -> c == '.').count();
     }
 
-    private boolean oneCircuit(Map<Point2D, Character> m) {
-        var toVisit = m.entrySet().stream().filter(e -> e.getValue() != '#').map(e -> e.getKey()).collect(Collectors.toSet());
+    private boolean oneCircuit(Map<Point2D, Character> m, long toVisit) {
         var cur = new Point2D(0, 0);
         var visited = new HashSet<Point2D>();
         while (true) {
             visited.add(cur);
             var possibleNexts = nexts(cur, m.get(cur)).stream().filter(p -> !visited.contains(p)).toList();
             if (possibleNexts.isEmpty()) {
-                return visited.equals(toVisit);
+                return visited.size() == toVisit;
             }
             cur = possibleNexts.getFirst();
         }
@@ -339,7 +339,7 @@ public class Day09 implements Day {
         };
     }
 
-    private boolean allEmptyReachable(Map<Point2D, Character> map) {
+    private boolean allEmptyReachable(Map<Point2D, Character> map, long toVisit) {
         var start = new Point2D(0, 0);
 
         var visited = new HashSet<Point2D>();
@@ -379,9 +379,7 @@ public class Day09 implements Day {
             }
         }
 
-        return map.entrySet().stream()
-                .filter(e -> e.getValue() != '#')
-                .allMatch(e -> visited.contains(e.getKey()));
+        return visited.size() == toVisit;
     }
 
     static void main(String[] args) {
