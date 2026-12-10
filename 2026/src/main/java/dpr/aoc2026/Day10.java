@@ -9,8 +9,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
+import java.util.function.Function;
 
 public class Day10 implements Day {
     @Override
@@ -74,9 +76,101 @@ public class Day10 implements Day {
             }
             return sum;
         }
+
+        record State2(List<Point2D> cur, int length, int distance) implements Comparable<State2> {
+            @Override
+            public int compareTo(@NotNull State2 o) {
+                return Integer.compare(length + distance, o.length + o.distance);
+            }
+        }
+
+        long solvePart2() {
+            var sum = 0L;
+            var bfsHeuristic = new HashMap<Integer, Map<Point2D, Integer>>();
+            for (int i = 0; i < starts.size(); i++) {
+//                System.out.println("Checking labyrinth " + i);
+                var target = targets.get(i);
+                var visited = new HashMap<Point2D, Integer>();
+                var pq = new PriorityQueue<State1>();
+                pq.offer(new State1(0, target));
+                while (!pq.isEmpty()) {
+//                    System.out.println("Pq size = " + pq.size());
+                    var state = pq.poll();
+                    if (visited.getOrDefault(state.cur, Integer.MAX_VALUE) <= state.length) {
+                        continue;
+                    }
+                    visited.put(state.cur, state.length);
+                    var newLength = state.length + 1;
+                    state.cur.neighboursCross().stream().filter(map::contains).forEach(next -> {
+//                        System.out.println("Checking neighbour " + next);
+                        if (visited.getOrDefault(next, Integer.MAX_VALUE) >= newLength) {
+                            pq.offer(new State1(newLength, next));
+                        }
+                    });
+                }
+                bfsHeuristic.put(i, visited);
+//                System.out.println("Heuristic calculated for " + i + " has items: " + visited.size());
+            }
+
+            var vector = new ArrayList<>(starts);
+            var pq = new PriorityQueue<State2>();
+            pq.offer(new State2(vector, 0, heuristic(vector, bfsHeuristic)));
+            var dirs = new ArrayList<Function<Point2D, Point2D>>();
+            dirs.add(p -> p.up(1));
+            dirs.add(p -> p.down(1));
+            dirs.add(p -> p.left(1));
+            dirs.add(p -> p.right(1));
+            var visited = new HashMap<List<Point2D>, Integer>();
+            outer:
+            while (!pq.isEmpty()) {
+                var state = pq.poll();
+                if (visited.getOrDefault(state.cur, Integer.MAX_VALUE) <= state.length) {
+                    continue;
+                }
+                visited.put(state.cur, state.length);
+                var newLength = state.length + 1;
+                for (var action : dirs) {
+                    var newVector = state.cur.stream().map(p -> {
+                        var next = action.apply(p);
+                        if (map.contains(next)) {
+                            return next;
+                        } else {
+                            return p;
+                        }
+                    }).toList();
+                    if (newVector.equals(targets)) {
+//                        System.out.println("solved with " + newLength);
+                        sum += newLength;
+                        break outer;
+                    }
+                    if (visited.getOrDefault(newVector, Integer.MAX_VALUE) >= newLength) {
+                        pq.offer(new State2(newVector, newLength, heuristic(newVector, bfsHeuristic)));
+                    }
+                }
+            }
+            return sum;
+        }
+
+        private int heuristic(List<Point2D> vector, HashMap<Integer, Map<Point2D, Integer>> bfsHeuristic) {
+            var value = Integer.MIN_VALUE;
+            for (int i = 0; i < vector.size(); i++) {
+                var p = vector.get(i);
+                var v = bfsHeuristic.get(i).get(p);
+                if (v > value) {
+                    value = v;
+                }
+            }
+            return value;
+        }
     }
 
     long part1(List<String> lines) {
+        var labyrinths = parseInput(lines);
+
+        return labyrinths.stream().map(Labyrinth::solvePart1).reduce(1L, (a, b) -> a * b);
+    }
+
+    private static ArrayList<Labyrinth> parseInput(List<String> lines) {
         var labyrinths = new ArrayList<Labyrinth>();
         var y = 0;
         var starts = new ArrayList<Point2D>();
@@ -106,12 +200,13 @@ public class Day10 implements Day {
                 map = new HashSet<>();
             }
         }
-
-        return labyrinths.stream().map(Labyrinth::solvePart1).reduce(1L, (a, b) -> a * b);
+        return labyrinths;
     }
 
     long part2(List<String> lines) {
-        return 0;
+        var labyrinths = parseInput(lines);
+
+        return labyrinths.stream().map(Labyrinth::solvePart2).reduce(1L, (a, b) -> a * b);
     }
 
     static void main(String[] args) {
