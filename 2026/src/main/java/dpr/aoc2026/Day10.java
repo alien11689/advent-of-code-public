@@ -1,6 +1,7 @@
 package dpr.aoc2026;
 
 import dpr.commons.Day;
+import dpr.commons.Pair;
 import dpr.commons.Point2D;
 import dpr.commons.Util;
 import org.jetbrains.annotations.NotNull;
@@ -23,8 +24,9 @@ public class Day10 implements Day {
     @Override
     public void execute() {
         var lines = Util.getLinesFromFile(dayNum(), "input.txt");
-        System.out.println(part1(lines));
-        System.out.println(part2(lines));
+        var part1And2 = part1And2(lines);
+        System.out.println(part1And2.first());
+        System.out.println(part1And2.second());
     }
 
     static class Labyrinth {
@@ -45,38 +47,6 @@ public class Day10 implements Day {
             }
         }
 
-        long solvePart1() {
-            var sum = 0L;
-            for (int i = 0; i < starts.size(); i++) {
-//                System.out.println("Checking labyrinth " + i);
-                var start = starts.get(i);
-                var target = targets.get(i);
-                var visited = new HashMap<Point2D, Integer>();
-                var pq = new PriorityQueue<State1>();
-                pq.offer(new State1(0, start));
-                while (!pq.isEmpty()) {
-//                    System.out.println("Pq size = " + pq.size());
-                    var state = pq.poll();
-                    if (visited.getOrDefault(state.cur, Integer.MAX_VALUE) <= state.length) {
-                        continue;
-                    }
-                    visited.put(state.cur, state.length);
-                    if (state.cur.equals(target)) {
-                        sum += state.length;
-                        break;
-                    }
-                    var newLength = state.length + 1;
-                    state.cur.neighboursCross().stream().filter(map::contains).forEach(next -> {
-//                        System.out.println("Checking neighbour " + next);
-                        if (visited.getOrDefault(next, Integer.MAX_VALUE) >= newLength) {
-                            pq.offer(new State1(newLength, next));
-                        }
-                    });
-                }
-            }
-            return sum;
-        }
-
         record State2(List<Point2D> cur, int length, int distance) implements Comparable<State2> {
             @Override
             public int compareTo(@NotNull State2 o) {
@@ -84,9 +54,8 @@ public class Day10 implements Day {
             }
         }
 
-        long solvePart2() {
-            var sum = 0L;
-            var bfsHeuristic = new HashMap<Integer, Map<Point2D, Integer>>();
+        Pair<Long, Long> solvePart1And2() {
+            var bfsFromTarget = new HashMap<Integer, Map<Point2D, Integer>>();
             for (int i = 0; i < starts.size(); i++) {
 //                System.out.println("Checking labyrinth " + i);
                 var target = targets.get(i);
@@ -108,13 +77,19 @@ public class Day10 implements Day {
                         }
                     });
                 }
-                bfsHeuristic.put(i, visited);
+                bfsFromTarget.put(i, visited);
 //                System.out.println("Heuristic calculated for " + i + " has items: " + visited.size());
             }
+            var sumPart1 = 0L;
+            for (int i = 0; i < starts.size(); i++) {
+                var start = starts.get(i);
+                sumPart1 += bfsFromTarget.get(i).get(start);
+            }
 
+            var sumPart2 = 0L;
             var vector = new ArrayList<>(starts);
             var pq = new PriorityQueue<State2>();
-            pq.offer(new State2(vector, 0, heuristic(vector, bfsHeuristic)));
+            pq.offer(new State2(vector, 0, heuristic(vector, bfsFromTarget)));
             var dirs = new ArrayList<Function<Point2D, Point2D>>();
             dirs.add(p -> p.up(1));
             dirs.add(p -> p.down(1));
@@ -140,15 +115,15 @@ public class Day10 implements Day {
                     }).toList();
                     if (newVector.equals(targets)) {
 //                        System.out.println("solved with " + newLength);
-                        sum += newLength;
+                        sumPart2 += newLength;
                         break outer;
                     }
                     if (visited.getOrDefault(newVector, Integer.MAX_VALUE) >= newLength) {
-                        pq.offer(new State2(newVector, newLength, heuristic(newVector, bfsHeuristic)));
+                        pq.offer(new State2(newVector, newLength, heuristic(newVector, bfsFromTarget)));
                     }
                 }
             }
-            return sum;
+            return new Pair<>(sumPart1, sumPart2);
         }
 
         private int heuristic(List<Point2D> vector, HashMap<Integer, Map<Point2D, Integer>> bfsHeuristic) {
@@ -164,10 +139,16 @@ public class Day10 implements Day {
         }
     }
 
-    long part1(List<String> lines) {
+    Pair<Long, Long> part1And2(List<String> lines) {
         var labyrinths = parseInput(lines);
-
-        return labyrinths.stream().map(Labyrinth::solvePart1).reduce(1L, (a, b) -> a * b);
+        var part1 = 1L;
+        var part2 = 1L;
+        for (int i = 0; i < labyrinths.size(); i++) {
+            var part1And2 = labyrinths.get(i).solvePart1And2();
+            part1 *= part1And2.first();
+            part2 *= part1And2.second();
+        }
+        return new Pair<>(part1, part2);
     }
 
     private static ArrayList<Labyrinth> parseInput(List<String> lines) {
@@ -201,12 +182,6 @@ public class Day10 implements Day {
             }
         }
         return labyrinths;
-    }
-
-    long part2(List<String> lines) {
-        var labyrinths = parseInput(lines);
-
-        return labyrinths.stream().map(Labyrinth::solvePart2).reduce(1L, (a, b) -> a * b);
     }
 
     static void main(String[] args) {
