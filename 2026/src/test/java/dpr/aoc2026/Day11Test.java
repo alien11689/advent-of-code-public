@@ -1,10 +1,9 @@
 package dpr.aoc2026;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
+import dpr.commons.Util;
 import org.junit.jupiter.api.Test;
 
-import dpr.commons.Util;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class Day11Test {
 
@@ -13,13 +12,13 @@ class Day11Test {
     @Test
     void part1() {
         var lines = Util.getNotEmptyLinesFromFile(day.dayNum(), "test1.txt");
-        assertEquals(0L, day.part1(lines));
+        assertEquals(3545, day.part1(lines));
     }
 
     @Test
     void part2() {
         var lines = Util.getNotEmptyLinesFromFile(day.dayNum(), "test1.txt");
-        assertEquals(0L, day.part2(lines));
+        assertEquals(40L, day.part2(lines));
     }
 
 }
