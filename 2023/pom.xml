@@ -16,7 +16,9 @@
     <properties>
         <main.class>dpr.aoc${project.artifactId}.All</main.class>
         <imageName>AOC${project.artifactId}</imageName>
-        <java-smt.version>5.0.1</java-smt.version>
+        <java-smt.version>7.0.0</java-smt.version>
+        <princess_2.13.version>2025-11-17</princess_2.13.version>
+        <ostrich_2.13.version>2.0</ostrich_2.13.version>
     </properties>
 
     <dependencies>
@@ -30,6 +32,16 @@
             <groupId>org.sosy-lab</groupId>
             <artifactId>java-smt</artifactId>
             <version>${java-smt.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.uuverifiers</groupId>
+            <artifactId>princess_2.13</artifactId>
+            <version>${princess_2.13.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.uuverifiers</groupId>
+            <artifactId>ostrich_2.13</artifactId>
+            <version>${ostrich_2.13.version}</version>
         </dependency>
     </dependencies>
 
