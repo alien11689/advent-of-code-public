@@ -18,7 +18,7 @@
         <imageName>AOC${project.artifactId}</imageName>
         <java-smt.version>7.0.0</java-smt.version>
         <princess_2.13.version>2025-11-17</princess_2.13.version>
-        <ostrich_2.13.version>2.0</ostrich_2.13.version>
+        <ostrich_2.13.version>2.1</ostrich_2.13.version>
     </properties>
 
     <dependencies>
